@@ -1,0 +1,8 @@
+# YouTubeチャンネル（未開設。2026-12-07 時点）
+name: null            # チャンネル名は未定
+handle: null
+channel_id: null
+studio_url: null
+owner_account: null
+publish_time_jst: null   # 投稿頻度・時刻は未定（週2〜3本から始める案）
+secrets_prefix: EKI_

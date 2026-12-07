@@ -1,0 +1,121 @@
+# 駅チャンネル（仮）のキャラクター。台本の話者名＝display_name。
+# 名前は未定（2026-12-07 時点）。決まったら display_name・full_name を書き換える。
+# 立ち絵は全身（地図の上を一緒に歩く演出のため）。透過済みの基本画像は assets/characters/<key>/transparent/。
+# 未作成の表情・口・まばたきは、素材がそろうまで通常の立ち絵で代用する。
+# face_area はサムネ用の顔の範囲（目安。作業依頼でCodexが調整する）。
+# 回ごとの配役は meta.json の cast（例 {"host": "annai", "guests": ["gakusei", "sannenme", "juunenme", "mama"]}）。
+host:
+  annai:
+    display_name: 案内人
+    full_name: null
+    role: 東京の街と不動産に詳しい案内役（毎回）
+    position: left
+    color: "#7a8a2e"      # カーキ（ジャケット）
+    accent: "#fbf7ee"
+    asset_dir: annai
+    transparent_dir: transparent
+    face_dir: transparent
+    face_area: [150, 0, 450, 300]
+    fixed_traits: [黒髪の短髪・毛先が立つ, 白Tにカーキのワークジャケット, 斜めがけの小さなバッグ, 折りたたんだ紙の地図, 腕時計, 茶色の靴]
+    expressions:
+      通常: annai_01_normal_closed.png
+      笑顔: annai_01_normal_closed.png
+      説明: annai_01_normal_closed.png
+      驚き: annai_01_normal_closed.png
+      困り顔: annai_01_normal_closed.png
+      納得顔: annai_01_normal_closed.png
+    mouth: {open: annai_01_normal_closed.png, closed: annai_01_normal_closed.png}
+    blink: annai_01_normal_closed.png
+    voice: {voices: {aivisspeech: {name: null, candidates: [阿井田 茂, kokuren_3rd]}}}
+
+guests:
+  gakusei:
+    display_name: 学生
+    full_name: null
+    role: 地方から上京した大学1年生。仕送りとバイト。家賃の上限は6〜8万円
+    topics: [安いスーパー, 大学への通いやすさ, 学割, 一人暮らし]
+    color: "#c08a4a"
+    position: right
+    asset_dir: gakusei
+    transparent_dir: transparent
+    face_dir: transparent
+    face_area: [130, 0, 430, 300]
+    fixed_traits: [明るい茶色のはねた髪, グレーのパーカー, デニム, 黒いリュック, スマホ, 白いスニーカー]
+    expressions:
+      通常: gakusei_01_normal_closed.png
+      笑顔: gakusei_01_normal_closed.png
+      疑問: gakusei_01_normal_closed.png
+      驚き: gakusei_01_normal_closed.png
+      困り顔: gakusei_01_normal_closed.png
+      納得顔: gakusei_01_normal_closed.png
+    mouth: {open: gakusei_01_normal_closed.png, closed: gakusei_01_normal_closed.png}
+    blink: gakusei_01_normal_closed.png
+    voice: {voices: {aivisspeech: {name: null, candidates: [natto-z, Lux]}}}
+  sannenme:
+    display_name: 3年目
+    full_name: null
+    role: 社会人3年目・25歳の独身男性。年収400万円前後。家賃の上限は8〜10万円。彼女募集中
+    topics: [通勤, 自炊, デートに使える店]
+    color: "#2f4a7a"
+    position: right
+    asset_dir: sannenme
+    transparent_dir: transparent
+    face_dir: transparent
+    face_area: [100, 0, 400, 300]
+    fixed_traits: [黒髪の短髪, 紺のジャケットに白シャツ・ネクタイなし, 黒いビジネスリュック, 茶色のローファー]
+    expressions:
+      通常: sannenme_01_normal_closed.png
+      笑顔: sannenme_01_normal_closed.png
+      疑問: sannenme_01_normal_closed.png
+      驚き: sannenme_01_normal_closed.png
+      困り顔: sannenme_01_normal_closed.png
+      納得顔: sannenme_01_normal_closed.png
+    mouth: {open: sannenme_01_normal_closed.png, closed: sannenme_01_normal_closed.png}
+    blink: sannenme_01_normal_closed.png
+    voice: {voices: {aivisspeech: {name: null, candidates: [kokuren_3rd, Lux, natto-z]}}}
+  juunenme:
+    display_name: 10年目
+    full_name: null
+    role: 社会人10年目・32歳の女性。パートナーと共働き。家賃の上限は13〜17万円（1LDK）
+    topics: [1LDK, 駅近, 落ち着いた住宅街]
+    color: "#b8945a"
+    position: right
+    asset_dir: juunenme
+    transparent_dir: transparent
+    face_dir: transparent
+    face_area: [90, 0, 390, 300]
+    fixed_traits: [こげ茶の髪を低い位置で一つ結び, 細いフレームの眼鏡, ベージュのトレンチコートに白ブラウス, キャメルのトートバッグ, 物件チラシ]
+    expressions:
+      通常: juunenme_01_normal_closed.png
+      笑顔: juunenme_01_normal_closed.png
+      疑問: juunenme_01_normal_closed.png
+      驚き: juunenme_01_normal_closed.png
+      困り顔: juunenme_01_normal_closed.png
+      納得顔: juunenme_01_normal_closed.png
+    mouth: {open: juunenme_01_normal_closed.png, closed: juunenme_01_normal_closed.png}
+    blink: juunenme_01_normal_closed.png
+    voice: {voices: {aivisspeech: {name: null, candidates: [ほのか, かりん, 桜音]}}}
+  mama:
+    display_name: ママ
+    full_name: null
+    role: 夫と3歳の子どもの3人家族の母・35歳。世帯年収800万円前後。家賃の上限は15〜20万円（2LDK）
+    topics: [2LDK, 保育園, 公園, 病院, 広いスーパー]
+    color: "#6f9fd0"
+    position: right
+    asset_dir: mama
+    transparent_dir: transparent
+    face_dir: transparent
+    face_area: [100, 0, 400, 300]
+    fixed_traits: [黒髪のショートボブ, ライトブルーのカーディガンに白T, グレーのパンツ, 子ども用の黄色い帽子, 買い物メモ]
+    expressions:
+      通常: mama_01_normal_closed.png
+      笑顔: mama_01_normal_closed.png
+      疑問: mama_01_normal_closed.png
+      驚き: mama_01_normal_closed.png
+      困り顔: mama_01_normal_closed.png
+      納得顔: mama_01_normal_closed.png
+    mouth: {open: mama_01_normal_closed.png, closed: mama_01_normal_closed.png}
+    blink: mama_01_normal_closed.png
+    voice: {voices: {aivisspeech: {name: null, candidates: [みちのくあいり, るな, かりん]}}}
+
+guest_expressions: [通常, 笑顔, 疑問, 驚き, 困り顔, 納得顔]
