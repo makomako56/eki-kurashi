@@ -15,4 +15,5 @@
 | E009 | キャラの名前を決める | 人 | 未着手 | Claude | |
 | E010 | 立ち絵：口開き・まばたき・主な表情 | 人 | 未着手 | Claude | docs/Gemini指示_キャラクター.md |
 | E011 | 作業依頼02：5人同時の画面配置と地図の演出 | Claude | 未着手 | Codex | 依頼書はこれから |
-| E012 | YouTube チャンネル作成・名前決め | 人 | 未着手 | | |
+| E012 | YouTube チャンネル作成・名前決め | 人 | 未着手 | Claude | 手順 docs/YouTube_API準備.md の1 |
+| E013 | YouTube API の鍵を Secrets に登録（EKI_YT_*） | 人 | 未着手 | Codex | 手順 docs/YouTube_API準備.md の2〜7。値は伝えない |
