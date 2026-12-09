@@ -48,20 +48,12 @@ on:
       do_upload:
         type: boolean
         default: false
-    secrets:
-      KURASHI_YT_CLIENT_ID:
-        required: false
-      KURASHI_YT_CLIENT_SECRET:
-        required: false
-      KURASHI_YT_REFRESH_TOKEN:
-        required: false
 
 permissions:
   contents: read
 
 jobs:
   configure:
-    if: inputs.stage != 'upload' && inputs.stage != 'upload_check'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -70,6 +62,7 @@ jobs:
       port: ${{ steps.engine.outputs.port }}
       engine: ${{ steps.engine.outputs.engine }}
       extra_models: ${{ steps.engine.outputs.extra_models }}
+      secrets_prefix: ${{ steps.channel.outputs.secrets_prefix }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -80,9 +73,27 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - id: engine
         run: python -m pipeline.engine_config --github-output "$GITHUB_OUTPUT"
+      - id: channel
+        if: inputs.stage == 'upload' || inputs.stage == 'upload_check' || (inputs.stage == 'all' && inputs.do_upload)
+        run: |
+          python - <<'PYCODE'
+          import os
+          import re
+          from pathlib import Path
+
+          import yaml
+
+          config = yaml.safe_load(Path("config/channel.yaml").read_text(encoding="utf-8"))
+          prefix = config.get("secrets_prefix")
+          if not isinstance(prefix, str) or not re.fullmatch(r"[A-Z][A-Z0-9_]*_", prefix):
+              raise SystemExit("config/channel.yaml: secrets_prefix が不正です")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              print(f"secrets_prefix={prefix}", file=output)
+          PYCODE
 
   generate:
     needs: configure
+    if: inputs.stage != 'upload' && inputs.stage != 'upload_check'
     name: ${{ inputs.stage }} (${{ needs.configure.outputs.engine }})
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -276,9 +287,9 @@ jobs:
         id: upload
         if: env.STAGE == 'all' && inputs.do_upload
         env:
-          YT_CLIENT_ID: ${{ secrets.KURASHI_YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: ${{ secrets.KURASHI_YT_CLIENT_SECRET }}
-          YT_REFRESH_TOKEN: ${{ secrets.KURASHI_YT_REFRESH_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets[format('{0}YT_CLIENT_ID', needs.configure.outputs.secrets_prefix)] }}
+          YT_CLIENT_SECRET: ${{ secrets[format('{0}YT_CLIENT_SECRET', needs.configure.outputs.secrets_prefix)] }}
+          YT_REFRESH_TOKEN: ${{ secrets[format('{0}YT_REFRESH_TOKEN', needs.configure.outputs.secrets_prefix)] }}
         run: >-
           python -m pipeline.upload --episode "$EPISODE"
           --do-upload "$DO_UPLOAD"
@@ -351,6 +362,7 @@ jobs:
           fi
 
   upload:
+    needs: configure
     if: inputs.stage == 'upload' || inputs.stage == 'upload_check'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -370,9 +382,9 @@ jobs:
       - name: Check YouTube connection and channel
         if: env.STAGE == 'upload_check'
         env:
-          YT_CLIENT_ID: ${{ secrets.KURASHI_YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: ${{ secrets.KURASHI_YT_CLIENT_SECRET }}
-          YT_REFRESH_TOKEN: ${{ secrets.KURASHI_YT_REFRESH_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets[format('{0}YT_CLIENT_ID', needs.configure.outputs.secrets_prefix)] }}
+          YT_CLIENT_SECRET: ${{ secrets[format('{0}YT_CLIENT_SECRET', needs.configure.outputs.secrets_prefix)] }}
+          YT_REFRESH_TOKEN: ${{ secrets[format('{0}YT_REFRESH_TOKEN', needs.configure.outputs.secrets_prefix)] }}
         run: python -m pipeline.upload --episode "$EPISODE" --check
       - name: Check upload inputs and write temporary approval
         if: env.STAGE == 'upload'
@@ -425,9 +437,9 @@ jobs:
       - name: Upload approved episode
         if: env.STAGE == 'upload'
         env:
-          YT_CLIENT_ID: ${{ secrets.KURASHI_YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: ${{ secrets.KURASHI_YT_CLIENT_SECRET }}
-          YT_REFRESH_TOKEN: ${{ secrets.KURASHI_YT_REFRESH_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets[format('{0}YT_CLIENT_ID', needs.configure.outputs.secrets_prefix)] }}
+          YT_CLIENT_SECRET: ${{ secrets[format('{0}YT_CLIENT_SECRET', needs.configure.outputs.secrets_prefix)] }}
+          YT_REFRESH_TOKEN: ${{ secrets[format('{0}YT_REFRESH_TOKEN', needs.configure.outputs.secrets_prefix)] }}
         run: >-
           python -m pipeline.upload --episode "$EPISODE"
           --video upload-input/video/video.mp4

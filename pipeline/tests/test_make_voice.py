@@ -8,9 +8,6 @@ from pathlib import Path
 from unittest.mock import Mock
 
 from pipeline.make_voice import inspect_wav, make_voice, register_dictionary, resolve_voice, voice_catalog
-from pipeline.script_parser import load_characters
-
-ROOT = Path(__file__).resolve().parents[2]
 
 
 def audio(frames=2400):
@@ -32,7 +29,7 @@ class VoiceTests(unittest.TestCase):
         ])
 
     def test_voice_id_precedes_name(self):
-        self.assertEqual(resolve_voice({"speaker_id": 8, "name": "invalid"}, self.catalog, "ことは")["id"], 8)
+        self.assertEqual(resolve_voice({"speaker_id": 8, "name": "invalid"}, self.catalog, "案内役")["id"], 8)
 
     def test_streaming_talk_is_supported_and_singing_is_excluded(self):
         catalog = voice_catalog([{"name": "No.7", "styles": [
@@ -40,20 +37,20 @@ class VoiceTests(unittest.TestCase):
             {"name": "歌", "id": 3029, "type": "sing"},
         ]}])
         self.assertEqual(len(catalog), 1)
-        self.assertEqual(resolve_voice({"speaker_id": 29}, catalog, "ことは")["id"], 29)
+        self.assertEqual(resolve_voice({"speaker_id": 29}, catalog, "案内役")["id"], 29)
 
     def test_voice_name(self):
         for name in ("No.7（ノーマル）", "No.7(ノーマル)", "No.7 ノーマル", "No.7/ノーマル"):
-            self.assertEqual(resolve_voice({"name": name}, self.catalog, "ことは")["id"], 29)
+            self.assertEqual(resolve_voice({"name": name}, self.catalog, "案内役")["id"], 29)
 
     def test_missing_voice_warns_but_invalid_explicit_voice_fails(self):
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
-            self.assertEqual(resolve_voice({}, self.catalog, "ことは")["id"], 29)
+            self.assertEqual(resolve_voice({}, self.catalog, "案内役")["id"], 29)
         self.assertEqual(len(caught), 1)
         for config in ({"name": "typo"}, {"speaker_id": 999}, {"speaker_id": True}):
             with self.assertRaises(ValueError):
-                resolve_voice(config, self.catalog, "ことは")
+                resolve_voice(config, self.catalog, "案内役")
 
     def test_envelope_including_partial_frame(self):
         duration, envelope = inspect_wav(audio(2401))
@@ -83,9 +80,8 @@ class VoiceTests(unittest.TestCase):
     def test_timeline_wav_duration_gaps_and_voice_settings(self):
         client = Mock()
         client.synthesize.return_value = audio()
-        characters = load_characters(
-            ROOT / "config/characters.yaml", ROOT / "episodes/ep000_sample/meta.json")
-        lines = [dict(line=i + 1, speaker="ことは", text="はい", expression="通常", slide=slide)
+        characters = {"案内役": {"role": "host", "voice": {"speed": 1.1, "pitch": -0.02}}}
+        lines = [dict(line=i + 1, speaker="案内役", text="はい", expression="通常", slide=slide)
                  for i, slide in enumerate(["01", "01", "02"])]
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")

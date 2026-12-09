@@ -5,6 +5,9 @@ from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
+
+import yaml
 
 from pipeline import preflight, summary
 
@@ -18,10 +21,29 @@ class PreflightTest(unittest.TestCase):
         shutil.copytree(ROOT / "config", self.root / "config")
         shutil.copytree(ROOT / "assets" / "fonts", self.root / "assets" / "fonts")
         shutil.copytree(ROOT / "assets" / "characters", self.root / "assets" / "characters")
-        shutil.copytree(ROOT / "episodes" / "ep000_sample", self.root / "episodes" / "ep000_sample")
         self.episode = self.root / "episodes" / "ep000_sample"
-        script = (self.episode / "script.txt").read_text(encoding="utf-8")
-        (self.episode / "script.txt").write_text(script + "\n# 段階語: 提出\n", encoding="utf-8")
+        self.episode.mkdir(parents=True)
+        config = yaml.safe_load((self.root / "config/characters.yaml").read_text(encoding="utf-8"))
+        host, host_config = next(iter(config["host"].items()))
+        guest = next(iter(config["guests"]))
+        self.cast = {"host": host, "guests": [guest]}
+        meta = {"cast": self.cast, "title": "街のテスト", "description": "テスト用",
+                "tags": ["街"], "category_id": "27"}
+        (self.episode / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+        thumbnail = {"main_text": "街の暮らし", "sub_text": "テスト",
+                     "character": host, "expression": "通常", "accent": host_config["accent"]}
+        (self.episode / "thumbnail.json").write_text(json.dumps(thumbnail), encoding="utf-8")
+        speaker = host_config["display_name"]
+        slides = self.episode / "slides"
+        slides.mkdir()
+        for slide in (1, 2):
+            (slides / f"{slide:02d}.png").touch()
+        (self.episode / "script.txt").write_text(
+            f'[スライド: 1]\n{speaker}「一」\n[スライド: 2]\n{speaker}「二」\n', encoding="utf-8")
+        # The policy validator has its own fixtures for the other channel.
+        policy = patch.object(preflight, "check_policy")
+        policy.start()
+        self.addCleanup(policy.stop)
 
     def tearDown(self):
         self.temp.cleanup()
@@ -31,7 +53,7 @@ class PreflightTest(unittest.TestCase):
 
     def test_sample_passes(self):
         lines, screens, warnings = self.run_all()
-        self.assertEqual((lines, screens, warnings), (8, 7, []))
+        self.assertEqual((lines, screens, warnings), (2, 2, []))
 
     def test_missing_slide_stops(self):
         (self.episode / "slides" / "02.png").unlink()
@@ -49,8 +71,8 @@ class PreflightTest(unittest.TestCase):
 
     def test_cast_is_needed_before_all_metadata_fields(self):
         (self.episode / "meta.json").write_text(
-            json.dumps({"cast": {"host": "kotoha", "guest": "souta"}}), encoding="utf-8")
-        self.assertEqual(preflight.run("ep000_sample", "video", root=self.root)[0], 8)
+            json.dumps({"cast": self.cast}), encoding="utf-8")
+        self.assertEqual(preflight.run("ep000_sample", "video", root=self.root)[0], 2)
         with self.assertRaises(preflight.PreflightError):
             self.run_all()
 

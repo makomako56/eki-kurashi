@@ -22,21 +22,10 @@ from pipeline.engine_config import load_engine, validate_episode
 from pipeline.script_parser import load_characters, parse_script
 
 SAMPLE_TEXTS = (
-    "この法案は、まだ国会に提出された段階です。案では、来年の4月から始まります",
-    "えっ、それって、うちの手取りにも関係あるんですか？",
-    "年収500万円の人だと、試算では、年に1万2千円ほど変わります",
+    "今日は三軒茶屋。駅から100mに、24時間営業のスーパーがあります",
+    "えっ、こんなに近いの？夜遅くても買い物できるじゃん！",
+    "住みたい度は星4つ。安い八百屋があるのが決め手です",
 )
-
-AIVIS_SAMPLE_MODELS = {
-    "3328da9a-8124-4619-a853-f7fc2f37889f": "桜音",
-    "4f281e78-eba6-495a-8e50-5c322d02b5b1": "るな",
-    "a670e6b8-0852-45b2-8704-1bc9862f2fe6": "花音",
-    "3dabea2b-cc10-41da-955b-4618ce84e716": "Lux",
-    "6d11c6c2-f4a4-4435-887e-23dd60f8b8dd": "にせ",
-    "71e72188-2726-4739-9aa9-39567396fb2a": "fumifumi",
-    "47e53151-a378-46f3-abee-ce13aa07feb1": "阿井田 茂",
-    "baaae3c0-7b22-4605-8ba5-80c959b41a48": "morioki",
-}
 
 
 class SpeechEngine:
@@ -93,19 +82,19 @@ def normal_voice(catalog, name):
 def aivis_sample_catalog(client, config_path="config/voice_engine.yaml"):
     config = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
     configured = config["engines"]["aivisspeech"]["extra_models"]
-    if configured != list(AIVIS_SAMPLE_MODELS):
-        raise ValueError("AivisSpeechの聞き比べ候補は指定された8モデルと一致させてください")
+    if not configured or len(configured) != len(set(configured)):
+        raise ValueError("AivisSpeechの聞き比べ候補が空、または重複しています")
     installed = client.request("/aivm_models")
     catalog = []
-    for model_uuid, model_name in AIVIS_SAMPLE_MODELS.items():
+    for model_uuid in configured:
         model = installed.get(model_uuid)
         if model is None:
-            raise ValueError(f"聞き比べ候補のモデルが未インストールです: {model_name}")
+            raise ValueError(f"聞き比べ候補のモデルが未インストールです: {model_uuid}")
         voices = voice_catalog(item["speaker"] for item in model["speakers"])
         normal = [voice for voice in voices if voice["style"] in ("ノーマル", "通常", "Normal")]
         if len(normal) != 1:
-            raise ValueError(f"通常系スタイルが1つに決まりません: {model_name}")
-        catalog.append({**normal[0], "model": model_name, "model_uuid": model_uuid})
+            raise ValueError(f"通常系スタイルが1つに決まりません: {model_uuid}")
+        catalog.append({**normal[0], "model": normal[0]["name"], "model_uuid": model_uuid})
     return catalog
 
 
